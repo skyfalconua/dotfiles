@@ -1,11 +1,12 @@
-#!/usr/bin/env -S deno run -A
+#!/usr/bin/env bun
 // @ts-nocheck
-import { parse as yamlParse } from "jsr:@std/yaml";
+import { readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 
-const HOME = Deno.env.get("HOME");
+const HOME = process.env.HOME || homedir();
 
 const cfBase = 'https://api.cloudflare.com/client/v4/accounts';
-const cloudflareUrl = metadata => `${cfBase}/${metadata?.accountId || ''}/ai/v1/chat/completions`
+const cloudflareUrl = m => `${cfBase}/${m?.accountId || ''}/ai/v1/chat/completions`
 
 const OPENAI_URLS = {
   "cerebras": "https://api.cerebras.ai/v1/chat/completions",
@@ -20,16 +21,16 @@ const OPENAI_URLS = {
 // -- Utils -- -- --
 
 const loadYaml = (path) => {
-  try { return yamlParse(Deno.readTextFileSync(path)); }
+  try { return Bun.YAML.parse(readFileSync(path, "utf8")); }
   catch { console.error(`Unable to read ${path}`); }
 };
 
 const loadJson = (path) => {
-  try { return JSON.parse(Deno.readTextFileSync(path)); }
+  try { return JSON.parse(readFileSync(path, "utf8")); }
   catch { console.log(`Unable to read ${path}`); }
 };
 
-const saveJson = (path, data) => Deno.writeTextFileSync(path, JSON.stringify(data, null, 2));
+const saveJson = (path, data) => writeFileSync(path, JSON.stringify(data, null, 2));
 
 // -- Core mapping functions for each destination config -- -- --
 
@@ -173,7 +174,9 @@ const ACTION = {
   ClaudeEnv: "claude-env",
 };
 
-function main(action) {
+function main(args) {
+  const [action, arg] = args;
+
   const sharedConfig = getSharedConfig();
   if (!sharedConfig) return;
 
@@ -187,10 +190,10 @@ function main(action) {
   } else if (action === ACTION.ListModels) {
     getModelsList(true);
   } else if (action === ACTION.ClaudeEnv) {
-    printClaudeEnv(Deno.args[1]);
+    printClaudeEnv(arg);
   } else {
     console.error(`Available actions: ${Object.values(ACTION).join(", ")}`);
   }
 }
 
-main(Deno.args[0]);
+main(process.argv.slice(2));

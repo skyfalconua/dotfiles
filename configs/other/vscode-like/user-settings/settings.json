@@ -42,7 +42,7 @@
     "Open in nvim": "  nvim.o ${file}",
     "djLint": "  djLint ${file} --reformat --indent=2 --max-line-length=120 --preserve-blank-lines",
     "djLint0": "  djLint ${file} --reformat --indent=2 --max-line-length=120 --blank-line-after-tag --line-break-after-multiline-tag",
-    "// todo format": "  deno run -A ${homedir}/.dotfiles/bin/dfb-format-test.js ${workspaceFolder} ${relativeFile} ${selectedLocation}",
+    "// todo format": "  node run ${homedir}/.dotfiles/bin/dfb-format-test.js ${workspaceFolder} ${relativeFile} ${selectedLocation}",
     "ruff": "  ruff format ${file}"
   },
 

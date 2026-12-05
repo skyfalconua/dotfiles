@@ -1,40 +1,49 @@
-#!/usr/bin/env -S deno run -A
 
-import { existsSync } from "jsr:@std/fs";
+#!/usr/bin/env bun
+
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 
 const excludeTemplate = {};
 
 function getFilesExclude() {
-  if (!existsSync(".vscode/files_exclude.json")) {
+  const file = ".vscode/files_exclude.json";
+
+  if (!existsSync(file)) {
     const out = JSON.stringify(excludeTemplate, null, 2);
-    Deno.writeTextFileSync(".vscode/files_exclude.json", out);
-    console.info("File '.vscode/files_exclude.json' created");
+    writeFileSync(file, out);
+    console.info(`File '${file}' created`);
     return excludeTemplate;
   }
 
-  const data = Deno.readTextFileSync(".vscode/files_exclude.json");
+  const data = readFileSync(file, "utf8");
   console.log(data);
 
   return JSON.parse(data);
 }
 
 function main() {
-  if (!existsSync(".vscode", { isDirectory: true })) {
+  if (!existsSync(".vscode") || !readdirSync(".vscode")) {
     console.warn("Folder '.vscode' was not found");
     return;
   }
 
-  const data = JSON.parse(Deno.readTextFileSync(".vscode/settings.json"));
+  const settingsFile = ".vscode/settings.json";
+
+  if (!existsSync(settingsFile)) {
+    console.warn(`File '${settingsFile}' was not found`);
+    return;
+  }
+
+  const data = JSON.parse(readFileSync(settingsFile, "utf8"));
   let exclude = data["files.exclude"] ?? {};
 
   const filesExclude = getFilesExclude();
 
-  // exclude if files_exclude is exists
   const defaultExclude = !!filesExclude;
 
-  for (const dirEntry of Deno.readDirSync(".")) {
-    if (dirEntry.isDirectory && dirEntry.name !== ".vscode") {
-      const key = dirEntry.name + "/";
+  for (const dirEntry of readdirSync(".", { withFileTypes: true })) {
+    if (dirEntry.isDirectory() && dirEntry.name !== ".vscode") {
+      const key = `${dirEntry.name}/`;
       exclude[key] = defaultExclude;
     }
   }
@@ -43,13 +52,14 @@ function main() {
 
   const ordered = Object.keys(exclude)
     .sort()
-    .reduce((obj, key) => ((obj[key] = exclude[key]), obj), {});
+    .reduce((obj, key) => {
+      obj[key] = exclude[key];
+      return obj;
+    }, {});
+
   data["files.exclude"] = ordered;
 
-  Deno.writeTextFileSync(
-    ".vscode/settings.json",
-    JSON.stringify(data, null, 2),
-  );
+  writeFileSync(settingsFile, JSON.stringify(data, null, 2));
 }
 
 main();

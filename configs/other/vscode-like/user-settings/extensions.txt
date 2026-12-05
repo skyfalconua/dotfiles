@@ -6,7 +6,6 @@ batisteo.vscode-django
 bierner.lit-html
 bmalehorn.shell-syntax
 dbaeumer.vscode-eslint
-denoland.vscode-deno
 dnicolson.binary-plist
 drblury.protobuf-vsc
 edonet.vscode-command-runner
