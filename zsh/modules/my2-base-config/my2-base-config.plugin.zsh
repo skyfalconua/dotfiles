@@ -29,7 +29,6 @@ fi
 # ---- external configs ----
 
 export ZSH_PYENV_QUIET=true
-export DENO_FUTURE=1
 
 # ---- my configs ----
 

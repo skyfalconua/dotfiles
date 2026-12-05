@@ -25,6 +25,7 @@ alias gitt="gitui --watcher"
 alias bmk="bash makefile.sh"
 alias ccs="dfb-ccr-start"
 alias uvp="uv run poe"
+alias f="fresh"
 alias m="micro"
 alias y="yazi"
 

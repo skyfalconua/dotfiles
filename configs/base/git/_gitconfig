@@ -58,6 +58,10 @@
   cc = "! cat .git/config"
   tui = "! gitui --watcher"
 
+  aim = "! dfb-git-ai-message"
+  add-token = "! dfb-git-add-token"
+  split-generated = "! dfb-git-split-generated"
+
 
 # -- delta pager config -- -- --
 
